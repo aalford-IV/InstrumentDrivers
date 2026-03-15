@@ -125,7 +125,9 @@ class DAQ970AGUI(QMainWindow):
 
         # VISA resource input
         connection_layout.addWidget(QLabel("VISA Resource:"))
-        self.visa_input = QLineEdit("USB0::0x2A8D::0x5001::MY12345678::INSTR")
+        self.visa_input = QComboBox()
+        self.visa_input.setEditable(True)
+        self.visa_input.addItem("USB0::0x2A8D::0x5001::MY12345678::INSTR")
         connection_layout.addWidget(self.visa_input)
 
         # Connect button
@@ -313,7 +315,7 @@ class DAQ970AGUI(QMainWindow):
     def connect_instrument(self):
         """Connect to the DAQ970A instrument."""
         try:
-            resource = self.visa_input.text().strip()
+            resource = self.visa_input.currentText().strip()
             if not resource:
                 QMessageBox.warning(
                     self, "Error", "Please enter a VISA resource string."
@@ -347,20 +349,24 @@ class DAQ970AGUI(QMainWindow):
         self.status_bar.showMessage("Disconnected")
 
     def find_resources(self):
-        """Find available VISA resources."""
+        """Find available VISA resources and populate the combo box."""
         try:
             rm = pyvisa.ResourceManager()
             resources = rm.list_resources()
             if resources:
-                # Show a dialog with available resources
-                msg = "Available VISA resources:\n\n" + "\n".join(resources)
-                QMessageBox.information(self, "Available Resources", msg)
+                # Clear existing items and add found resources
+                self.visa_input.clear()
+                for resource in resources:
+                    self.visa_input.addItem(resource)
+                self.status_bar.showMessage(f"Found {len(resources)} VISA resources")
             else:
                 QMessageBox.information(
                     self, "No Resources", "No VISA resources found."
                 )
+                self.status_bar.showMessage("No VISA resources found")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to find resources: {str(e)}")
+            self.status_bar.showMessage("Error finding VISA resources")
 
     def on_measurement_type_changed(self):
         """Handle measurement type change."""

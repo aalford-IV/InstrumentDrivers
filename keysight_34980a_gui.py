@@ -7,11 +7,30 @@ acquire data from the Keysight 34980A Multifunction Switch/Measure Unit.
 
 import sys
 from PyQt6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QGroupBox, QFormLayout,
-    QTextEdit, QDoubleSpinBox, QCheckBox, QStatusBar, QMessageBox,
-    QComboBox, QTabWidget, QGridLayout, QListWidget, QSplitter,
-    QSpinBox, QTableWidget, QTableWidgetItem, QHeaderView
+    QApplication,
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QGroupBox,
+    QFormLayout,
+    QTextEdit,
+    QDoubleSpinBox,
+    QCheckBox,
+    QStatusBar,
+    QMessageBox,
+    QComboBox,
+    QTabWidget,
+    QGridLayout,
+    QListWidget,
+    QSplitter,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QHeaderView,
 )
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QFont
@@ -127,7 +146,9 @@ class Keysight34980AGUI(QMainWindow):
 
         # VISA resource input
         connection_layout.addWidget(QLabel("VISA Resource:"))
-        self.visa_input = QLineEdit("USB0::0x0957::0x1A07::MY12345678::INSTR")
+        self.visa_input = QComboBox()
+        self.visa_input.setEditable(True)
+        self.visa_input.addItem("USB0::0x0957::0x1A07::MY12345678::INSTR")
         connection_layout.addWidget(self.visa_input)
 
         # Connect button
@@ -165,10 +186,19 @@ class Keysight34980AGUI(QMainWindow):
         type_layout = QHBoxLayout()
         type_layout.addWidget(QLabel("Measurement Type:"))
         self.measurement_combo = QComboBox()
-        self.measurement_combo.addItems([
-            "DC Voltage", "AC Voltage", "DC Current", "AC Current",
-            "Resistance", "Frequency", "Temperature", "Continuity", "Diode"
-        ])
+        self.measurement_combo.addItems(
+            [
+                "DC Voltage",
+                "AC Voltage",
+                "DC Current",
+                "AC Current",
+                "Resistance",
+                "Frequency",
+                "Temperature",
+                "Continuity",
+                "Diode",
+            ]
+        )
         self.measurement_combo.currentTextChanged.connect(
             self.on_measurement_type_changed
         )
@@ -248,7 +278,9 @@ class Keysight34980AGUI(QMainWindow):
 
         left_layout.addWidget(QLabel("Select Channels:"))
         self.switch_channel_list = QListWidget()
-        self.switch_channel_list.setSelectionMode(QListWidget.SelectionMode.MultiSelection)
+        self.switch_channel_list.setSelectionMode(
+            QListWidget.SelectionMode.MultiSelection
+        )
         left_layout.addWidget(self.switch_channel_list)
 
         # Control buttons
@@ -356,7 +388,7 @@ class Keysight34980AGUI(QMainWindow):
     def create_parameters_form(self):
         """Create the parameters form based on measurement type."""
         # Clear existing form
-        if hasattr(self, 'params_layout'):
+        if hasattr(self, "params_layout"):
             # Remove existing widgets
             while self.params_widget.layout().count():
                 child = self.params_widget.layout().takeAt(0)
@@ -382,7 +414,9 @@ class Keysight34980AGUI(QMainWindow):
         elif measurement_type == "Resistance":
             # Range selection
             self.range_combo = QComboBox()
-            self.range_combo.addItems(["Auto", "100Ω", "1kΩ", "10kΩ", "100kΩ", "1MΩ", "10MΩ", "100MΩ"])
+            self.range_combo.addItems(
+                ["Auto", "100Ω", "1kΩ", "10kΩ", "100kΩ", "1MΩ", "10MΩ", "100MΩ"]
+            )
             self.params_layout.addRow("Range:", self.range_combo)
 
             # Four-wire checkbox
@@ -392,7 +426,9 @@ class Keysight34980AGUI(QMainWindow):
         elif measurement_type == "Frequency":
             # Expected frequency range
             self.range_combo = QComboBox()
-            self.range_combo.addItems(["Auto", "10Hz", "100Hz", "1kHz", "10kHz", "100kHz", "1MHz", "10MHz"])
+            self.range_combo.addItems(
+                ["Auto", "10Hz", "100Hz", "1kHz", "10kHz", "100kHz", "1MHz", "10MHz"]
+            )
             self.params_layout.addRow("Expected Range:", self.range_combo)
 
         elif measurement_type == "Temperature":
@@ -417,7 +453,7 @@ class Keysight34980AGUI(QMainWindow):
 
     def update_sensor_types(self):
         """Update sensor types based on probe type."""
-        if hasattr(self, 'sensor_combo'):
+        if hasattr(self, "sensor_combo"):
             probe_type = self.probe_combo.currentText()
             self.sensor_combo.clear()
 
@@ -460,27 +496,31 @@ class Keysight34980AGUI(QMainWindow):
         """)
 
     def find_resources(self):
-        """Find available VISA resources."""
+        """Find available VISA resources and populate the combo box."""
         try:
             rm = pyvisa.ResourceManager()
             resources = rm.list_resources()
             rm.close()
 
             if resources:
-                # Show in a message box
-                resource_list = "\n".join(resources)
-                QMessageBox.information(self, "Available Resources",
-                                      f"Found VISA resources:\n\n{resource_list}")
+                # Clear existing items and add found resources
+                self.visa_input.clear()
+                for resource in resources:
+                    self.visa_input.addItem(resource)
+                self.status_bar.showMessage(f"Found {len(resources)} VISA resources")
             else:
-                QMessageBox.information(self, "No Resources",
-                                      "No VISA resources found.")
+                QMessageBox.information(
+                    self, "No Resources", "No VISA resources found."
+                )
+                self.status_bar.showMessage("No VISA resources found")
 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to find resources: {str(e)}")
+            self.status_bar.showMessage("Error finding VISA resources")
 
     def connect_instrument(self):
         """Connect to the instrument."""
-        resource_string = self.visa_input.text().strip()
+        resource_string = self.visa_input.currentText().strip()
 
         if not resource_string:
             QMessageBox.warning(self, "Error", "Please enter a VISA resource string.")
@@ -500,11 +540,14 @@ class Keysight34980AGUI(QMainWindow):
 
             self.status_bar.showMessage(f"Connected to {resource_string}")
 
-            QMessageBox.information(self, "Success",
-                                  f"Successfully connected to Keysight 34980A!")
+            QMessageBox.information(
+                self, "Success", "Successfully connected to Keysight 34980A!"
+            )
 
         except Exception as e:
-            QMessageBox.critical(self, "Connection Error", f"Failed to connect: {str(e)}")
+            QMessageBox.critical(
+                self, "Connection Error", f"Failed to connect: {str(e)}"
+            )
             self.status_bar.showMessage("Connection failed")
 
     def disconnect_instrument(self):
@@ -541,7 +584,9 @@ class Keysight34980AGUI(QMainWindow):
                 self.switch_channel_list.addItem(channel)
         else:
             # Default channels if not available
-            default_channels = [f"{slot}{ch:02d}" for slot in range(1, 9) for ch in range(1, 41)]
+            default_channels = [
+                f"{slot}{ch:02d}" for slot in range(1, 9) for ch in range(1, 41)
+            ]
             for channel in default_channels[:100]:  # Limit to reasonable number
                 self.channel_list.addItem(channel)
                 self.switch_channel_list.addItem(channel)
@@ -573,30 +618,33 @@ class Keysight34980AGUI(QMainWindow):
 
         # Get parameters
         params = {}
-        if hasattr(self, 'range_combo'):
+        if hasattr(self, "range_combo"):
             range_text = self.range_combo.currentText()
             if range_text != "Auto":
                 # Extract numeric value
                 import re
-                match = re.match(r'([\d.]+)', range_text)
-                if match:
-                    params['range'] = float(match.group(1))
 
-        if measurement_type == "Resistance" and hasattr(self, 'four_wire_check'):
-            params['four_wire'] = self.four_wire_check.isChecked()
+                match = re.match(r"([\d.]+)", range_text)
+                if match:
+                    params["range"] = float(match.group(1))
+
+        if measurement_type == "Resistance" and hasattr(self, "four_wire_check"):
+            params["four_wire"] = self.four_wire_check.isChecked()
 
         if measurement_type == "Temperature":
-            if hasattr(self, 'probe_combo'):
-                params['probe_type'] = self.probe_combo.currentText()
-            if hasattr(self, 'sensor_combo'):
-                params['type'] = self.sensor_combo.currentText()
+            if hasattr(self, "probe_combo"):
+                params["probe_type"] = self.probe_combo.currentText()
+            if hasattr(self, "sensor_combo"):
+                params["type"] = self.sensor_combo.currentText()
 
         # Disable measure button during measurement
         self.measure_btn.setEnabled(False)
         self.status_bar.showMessage("Measuring...")
 
         # Start measurement in separate thread
-        self.measurement_thread = MeasurementThread(self.instr, measurement_type, channels, params)
+        self.measurement_thread = MeasurementThread(
+            self.instr, measurement_type, channels, params
+        )
         self.measurement_thread.measurement_done.connect(self.on_measurement_done)
         self.measurement_thread.error_occurred.connect(self.on_measurement_error)
         self.measurement_thread.start()
@@ -608,7 +656,9 @@ class Keysight34980AGUI(QMainWindow):
 
         # Update results table
         self.results_table.setRowCount(len(results))
-        for i, (channel, value) in enumerate(zip(self.channel_list.selectedItems(), results)):
+        for i, (channel, value) in enumerate(
+            zip(self.channel_list.selectedItems(), results)
+        ):
             self.results_table.setItem(i, 0, QTableWidgetItem(channel.text()))
             self.results_table.setItem(i, 1, QTableWidgetItem(f"{value:.6g}"))
 
@@ -622,7 +672,7 @@ class Keysight34980AGUI(QMainWindow):
 
         current_text = self.results_text.toPlainText()
         if current_text:
-            current_text += "\n" + "="*50 + "\n"
+            current_text += "\n" + "=" * 50 + "\n"
         self.results_text.setPlainText(current_text + result_text)
 
         # Scroll to bottom
@@ -634,7 +684,9 @@ class Keysight34980AGUI(QMainWindow):
         """Handle measurement error."""
         self.measure_btn.setEnabled(True)
         self.status_bar.showMessage("Measurement failed")
-        QMessageBox.critical(self, "Measurement Error", f"Failed to perform measurement: {error_msg}")
+        QMessageBox.critical(
+            self, "Measurement Error", f"Failed to perform measurement: {error_msg}"
+        )
 
     def close_selected_channels(self):
         """Close selected channels."""
@@ -687,7 +739,9 @@ class Keysight34980AGUI(QMainWindow):
             self.status_bar.showMessage("Opened all channels")
             self.refresh_channel_status()
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to open all channels: {str(e)}")
+            QMessageBox.critical(
+                self, "Error", f"Failed to open all channels: {str(e)}"
+            )
 
     def refresh_channel_status(self):
         """Refresh the channel status display."""
@@ -698,8 +752,10 @@ class Keysight34980AGUI(QMainWindow):
             # Get all available channels
             channels = self.instr.get_available_channels()
             if not channels:
-                channels = [self.switch_channel_list.item(i).text()
-                          for i in range(min(20, self.switch_channel_list.count()))]
+                channels = [
+                    self.switch_channel_list.item(i).text()
+                    for i in range(min(20, self.switch_channel_list.count()))
+                ]
 
             # Get status for first 20 channels to avoid overwhelming
             display_channels = channels[:20]
@@ -790,9 +846,13 @@ class Keysight34980AGUI(QMainWindow):
 
         try:
             self.instr.save_configuration(location)
-            QMessageBox.information(self, "Success", f"Configuration saved to location {location}")
+            QMessageBox.information(
+                self, "Success", f"Configuration saved to location {location}"
+            )
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to save configuration: {str(e)}")
+            QMessageBox.critical(
+                self, "Error", f"Failed to save configuration: {str(e)}"
+            )
 
     def recall_configuration(self):
         """Recall configuration from memory."""
@@ -804,10 +864,14 @@ class Keysight34980AGUI(QMainWindow):
 
         try:
             self.instr.recall_configuration(location)
-            QMessageBox.information(self, "Success", f"Configuration recalled from location {location}")
+            QMessageBox.information(
+                self, "Success", f"Configuration recalled from location {location}"
+            )
             self.refresh_system_info()
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to recall configuration: {str(e)}")
+            QMessageBox.critical(
+                self, "Error", f"Failed to recall configuration: {str(e)}"
+            )
 
     def closeEvent(self, event):
         """Handle application close event."""
@@ -819,7 +883,7 @@ class Keysight34980AGUI(QMainWindow):
 def main():
     """Main application entry point."""
     app = QApplication(sys.argv)
-    app.setStyle('Fusion')  # Modern style
+    app.setStyle("Fusion")  # Modern style
 
     window = Keysight34980AGUI()
     window.show()
@@ -827,5 +891,5 @@ def main():
     sys.exit(app.exec())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
