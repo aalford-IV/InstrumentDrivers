@@ -51,7 +51,7 @@ class KoradPS:
             ident = self.get_identification()
             if ident:
                 print(f"Connected to: {ident}")
-                return True
+                return True, ident
             else:
                 print("Failed to identify device")
                 return False
@@ -84,7 +84,10 @@ class KoradPS:
         self._send_command(command)
         time.sleep(0.1)  # Wait for response
 
-        response = self.serial.readline().decode("ascii").strip()
+        if command == "STATUS?":
+            response = self.serial.readline().hex()
+        else:
+            response = self.serial.readline().decode("ascii").strip()
         return response
 
     def get_identification(self) -> str:
@@ -195,7 +198,7 @@ class KoradPS:
         command = f"OUT{channel}"
         self._send_command(command)
 
-    def output_off(self, channel: int = 1) -> None:
+    def output_off(self, channel: int = 0) -> None:
         """
         Turn the output off.
 
@@ -234,17 +237,21 @@ class KoradPS:
 
         try:
             response = self._query("STATUS?")
-            status_code = (
-                int(response, 16) if response.startswith("0x") else int(response)
-            )
+            statusbyte = bytes.fromhex(response)
+            statusnum = int(statusbyte[0])
+            #status_code = (
+                #int(response, 16) if response.startswith("0x") else int(response)
+            #)
+            bitvalue_mode = bool(statusnum & (1<<0))
+            bitvalue_out = bool(statusnum & (1<<6))
 
-            status["output_on"] = bool(status_code & 0x01)
-            status["mode_cv"] = bool(status_code & 0x02)  # Constant Voltage mode
-            status["mode_cc"] = bool(status_code & 0x04)  # Constant Current mode
-            status["tracking_on"] = bool(status_code & 0x08)
-            status["beep_on"] = bool(status_code & 0x10)
-            status["lock_on"] = bool(status_code & 0x20)
-            status["output_protection"] = bool(status_code & 0x40)
+            status["mode_cc"] = not bitvalue_mode # Constant Voltage mode
+            status["mode_cv"] = bitvalue_mode  # Constant Current mode
+            status["output_on"] = bitvalue_out  
+            #status["tracking_on"] = bool(status_code & 0x08)
+            #status["beep_on"] = bool(status_code & 0x10)
+            #status["lock_on"] = bool(status_code & 0x20)
+            #status["output_protection"] = bool(status_code & 0x40)
 
         except:
             status["error"] = "Failed to read status"
