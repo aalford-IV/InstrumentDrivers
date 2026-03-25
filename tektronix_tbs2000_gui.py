@@ -357,7 +357,7 @@ class TektronixTBS2000GUI(QMainWindow):
     def pyfind_resources(self):
         """Discover VISA instruments and populate the resource combo."""
         try:
-            rm = pyvisa.ResourceManager("C:/Program Files/IVI Foundation/VISA/Win64/Lib_x64/msc/visa64.dll")
+            rm = pyvisa.ResourceManager()
             resources = rm.list_resources()
             self.visa_combo.clear()
             for r in resources:

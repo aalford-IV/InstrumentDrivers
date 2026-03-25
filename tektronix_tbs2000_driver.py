@@ -52,7 +52,7 @@ class TektronixTBS2000:
             # VI_ERROR_LIBRARY_NFOUND indicates no VISA library (e.g. NI-VISA) is
             # available on the system.
             if hasattr(e, "error_code") and e.error_code == -1073807202:
-                self.rm = pyvisa.ResourceManager("@py")
+                self.rm = pyvisa.ResourceManager()
                 print(
                     "Warning: VISA library not found. Falling back to pyvisa-py (@py) backend."
                 )
