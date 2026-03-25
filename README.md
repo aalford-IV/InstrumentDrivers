@@ -98,6 +98,25 @@ The GUI provides:
 - **System Tab**: View system information, run diagnostics, save/recall configurations
 - **Results Display**: Real-time measurement results with tabular and text output
 
+### Tektronix TBS2000 / TBS2000B GUI Application
+
+Run the GUI:
+```bash
+python run_tbs2000_gui.py
+```
+
+The GUI provides:
+- **Connection Panel**: Discover VISA resources and connect to the scope
+- **Acquisition Controls**: Run/Stop, acquisition mode, stop behavior, and acquisition count
+- **Trigger Setup**: Configure edge trigger source, level, slope, and coupling
+- **Channel Settings**: Configure vertical scale, position, and coupling per channel
+- **Waveform Retrieval**: Fetch waveform points from the scope and view a summary
+- **Raw SCPI**: Send arbitrary SCPI commands and view the response
+
+### Tektronix TBS2000 / TBS2000B Oscilloscope
+- **Driver**: `tektronix_tbs2000_driver.py`
+- **Protocol**: SCPI over VISA
+- **Features**: Query identification, run/stop acquisition, basic trigger configuration, channel scaling, and waveform transfer support
 ### Programmatic Usage
 
 #### DAQ970A
