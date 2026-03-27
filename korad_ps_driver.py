@@ -29,7 +29,7 @@ class KoradPS:
         self.timeout = timeout
         self.serial: Optional[serial.Serial] = None
 
-    def connect(self) -> bool:
+    def connect(self):
         """
         Connect to the power supply.
 

@@ -7,6 +7,8 @@ configure basic acquisition/trigger settings, and download waveform data.
 import sys
 from typing import Optional
 
+
+import pyqtgraph as pg
 import pyvisa
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QFont
@@ -16,6 +18,7 @@ from PyQt6.QtWidgets import (
     QDoubleSpinBox,
     QGroupBox,
     QHBoxLayout,
+    QTabWidget,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -77,7 +80,8 @@ class TektronixTBS2000GUI(QMainWindow):
         self.create_trigger_section(layout)
         self.create_channel_section(layout)
         self.create_waveform_section(layout)
-        self.create_command_section(layout)
+        self.create_tab_section(layout)
+        #self.create_command_section(layout)
 
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
@@ -272,6 +276,57 @@ class TektronixTBS2000GUI(QMainWindow):
 
         parent_layout.addWidget(box)
 
+    def create_tab_section(self, parent_layout):
+        
+        tabctrl = QTabWidget(self)
+
+        self.tab1 = QWidget()
+        tabctrl.addTab(self.tab1, "Raw SCPI")
+
+        self.tab1_layout = QVBoxLayout()
+        self.tab1.setLayout(self.tab1_layout)
+        self.box1 = QGroupBox("Send Command")
+        self.box1_layout = QVBoxLayout()
+
+        self.box1_layout.addWidget(QLabel("Command:"))
+        self.raw_command = QLineEdit()
+        self.raw_command.setEnabled(False)
+        self.box1_layout.addWidget(self.raw_command)
+
+        self.send_cmd_btn = QPushButton("Send")
+        self.send_cmd_btn.clicked.connect(self.send_raw_command)
+        self.send_cmd_btn.setEnabled(False)
+        self.box1_layout.addWidget(self.send_cmd_btn)
+
+        self.box1.setLayout(self.box1_layout)
+        self.tab1_layout.addWidget(self.box1)
+
+        self.raw_output = QTextEdit()
+        self.raw_output.setReadOnly(True)
+        self.raw_output.setFont(QFont("Courier", 10))
+        self.raw_output.setMinimumHeight(120)
+        self.tab1_layout.addWidget(self.raw_output)
+
+        
+        self.tab2 = QWidget()
+        tabctrl.addTab(self.tab2, "Waveform")
+
+        self.tab2_layout = QVBoxLayout()
+        self.tab2.setLayout(self.tab2_layout)
+        self.box2 = QGroupBox("Scope")
+        self.box2_layout = QVBoxLayout()
+
+        self.wfm = pg.PlotWidget()
+        self.box2_layout.addWidget(self.wfm)
+
+        self.box2.setLayout(self.box2_layout)
+        self.tab2_layout.addWidget(self.box2)
+        
+        
+        
+
+        parent_layout.addWidget(tabctrl)
+    """ 
     def create_command_section(self, parent_layout):
         box = QGroupBox("Raw SCPI")
         layout = QVBoxLayout(box)
@@ -296,7 +351,7 @@ class TektronixTBS2000GUI(QMainWindow):
         layout.addWidget(self.raw_output)
 
         parent_layout.addWidget(box)
-
+    """
     def apply_styling(self):
         self.setStyleSheet(
             """
@@ -528,6 +583,8 @@ class TektronixTBS2000GUI(QMainWindow):
         self.waveform_status.setText(f"Fetched {len(data)} points")
         self.raw_output.append(f"Waveform ({len(data)} points): {data[:10]} ...")
         self.fetch_waveform_btn.setEnabled(True)
+        self.wfm.clear()
+        self.wfm.plot(data)       
 
     def on_waveform_error(self, error: str):
         QMessageBox.critical(self, "Waveform Error", error)

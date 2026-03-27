@@ -264,13 +264,24 @@ class KoradPSGUI(QMainWindow):
 
         try:
             self.ps = KoradPS(port)
-            if self.ps.connect():
+            conn, ident = self.ps.connect()
+            if conn:
                 self.connect_btn.setEnabled(False)
                 self.disconnect_btn.setEnabled(True)
                 self.set_btn.setEnabled(True)
                 self.output_btn.setEnabled(True)
                 self.measure_btn.setEnabled(True)
                 self.status_bar.showMessage(f"Connected to {port}")
+                 # Append to status display
+                current_text = self.status_text.toPlainText()
+                if current_text:
+                    current_text += "\n" + "="*30 + "\n"
+                self.status_text.setPlainText(current_text + ident)
+
+                # Scroll to bottom
+                cursor = self.status_text.textCursor()
+                cursor.movePosition(cursor.MoveOperation.End)
+                self.status_text.setTextCursor(cursor)
 
                 # Update UI with current settings
                 self.update_ui_from_device()
