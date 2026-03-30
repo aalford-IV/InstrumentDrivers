@@ -234,6 +234,17 @@ class TektronixTBS2000:
     def get_channel_coupling(self, channel: int) -> str:
         """Get the input coupling for a channel."""
         return self.query(f"CH{channel}:COUPling?")
+    
+    # Measurement configuration and retrieval
+    # ---------------------
+
+    def get_measurement(self) -> str:
+        """Get configured measurement settings query ONLY"""
+        return self.query(f"MEASU:IMM:VAL?")
+    
+    def set_immediate_type(self, meas_name):
+        cmd = meas_name
+        self.write(f"MEASU:IMM:TYP {cmd}")
 
     # Waveform data retrieval
     # -----------------------

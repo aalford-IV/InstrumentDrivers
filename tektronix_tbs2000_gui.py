@@ -29,6 +29,8 @@ from PyQt6.QtWidgets import (
     QStatusBar,
     QTextEdit,
     QVBoxLayout,
+    QTableWidget,
+    QTableWidgetItem,
     QWidget,
 )
 import os
@@ -322,7 +324,42 @@ class TektronixTBS2000GUI(QMainWindow):
         self.box2.setLayout(self.box2_layout)
         self.tab2_layout.addWidget(self.box2)
         
+        self.tab3 = QWidget()
+        tabctrl.addTab(self.tab3, "Measurements")
+        self.measurements = {"Amplitude" : "AMP", "Area" : "ARE", "Burst" : "BUR", "Cycle Area" : "CAR", "Cycle Mean" : "CME",
+                    "Cycle RMS" : "CRM", "Delay" : "DEL", "Fall" : "FALL", "Frequency" : "FREQ", "High" : "HIGH", "Low" : "LOW",
+                    "Maximum" : "MAX", "Mean" : "MEAN", "Minimum" : "MIN", "Negative Duty" : "NDU", "Neg Edge Count" : "NEDGEC",
+                    "Neg Overshoot" : "NOV", "Neg Pulse Count" : "NPULSEC", "Negative Width" : "NWI", "Positive Duty" : "PUD",
+                    "Pos Edge Count" : "PDEGEC", "Period" : "PERI", "Phase" : "PHA", "Peak-to-Peak" : "PK2P", "Pos Overshoot" : "POV",
+                    "Pos Pulse Count" : "PPULSEC", "Positive Width" : "PWI", "Rise" : "RIS", "RMS" : "RMS"}
+
+        self.tab3_layout = QVBoxLayout()
+        self.tab3.setLayout(self.tab3_layout)
+        self.box3 = QGroupBox("Measurement Table")
+        self.box3_layout = QVBoxLayout()
+
+        self.meas_name = QComboBox()
+        for key, value in self.measurements.items():
+            self.meas_name.addItem(key, value)
+        self.box3_layout.addWidget(self.meas_name)
         
+        self.add_meas_tbl = QPushButton()
+        self.add_meas_tbl.setText("Add to Table")
+        self.add_meas_tbl.clicked.connect(self.add_meas_to_table)
+        self.box3_layout.addWidget(self.add_meas_tbl)
+        
+        self.getmeas = QPushButton()
+        self.getmeas.setText("MEASURE")
+        self.getmeas.clicked.connect(self.get_immediate_measurement)
+        self.box3_layout.addWidget(self.getmeas)
+        self.meastbl = QTableWidget()
+        self.meastbl.setColumnCount(2)
+        self.meastbl.setRowCount(10)
+        self.meastbl.setHorizontalHeaderLabels(["Measurement", "Value"])
+        self.box3_layout.addWidget(self.meastbl)
+
+        self.box3.setLayout(self.box3_layout)
+        self.tab3_layout.addWidget(self.box3)
         
 
         parent_layout.addWidget(tabctrl)
@@ -590,6 +627,22 @@ class TektronixTBS2000GUI(QMainWindow):
         QMessageBox.critical(self, "Waveform Error", error)
         self.waveform_status.setText("Error")
         self.fetch_waveform_btn.setEnabled(True)
+
+    def add_meas_to_table(self):
+        colText1 = QTableWidgetItem(str(self.meas_name.currentText()))
+        self.meastbl.setItem(0,0, colText1)
+
+    def get_immediate_measurement(self):
+        if not self.scope:
+            return
+        try:
+            self.scope.set_immediate_type(self.meas_name.itemData(self.meas_name.currentIndex()))
+            val = QTableWidgetItem(str(self.scope.get_measurement()))
+            self.meastbl.setItem(0,1, val)
+
+        except Exception as e:
+            QMessageBox.critical(self, "Measurement Error", str(e))
+
 
     def send_raw_command(self):
         if not self.scope:
