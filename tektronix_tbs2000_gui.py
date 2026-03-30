@@ -354,13 +354,13 @@ class TektronixTBS2000GUI(QMainWindow):
         self.box3_layout.addWidget(self.getmeas)
         self.meastbl = QTableWidget()
         self.meastbl.setColumnCount(2)
-        self.meastbl.setRowCount(10)
+        self.meastbl.setRowCount(5)
         self.meastbl.setHorizontalHeaderLabels(["Measurement", "Value"])
         self.box3_layout.addWidget(self.meastbl)
 
         self.box3.setLayout(self.box3_layout)
         self.tab3_layout.addWidget(self.box3)
-        
+        self.meas_command = []
 
         parent_layout.addWidget(tabctrl)
     """ 
@@ -630,15 +630,21 @@ class TektronixTBS2000GUI(QMainWindow):
 
     def add_meas_to_table(self):
         colText1 = QTableWidgetItem(str(self.meas_name.currentText()))
-        self.meastbl.setItem(0,0, colText1)
+        rowcount = self.meastbl.rowCount()
+        for row in range(rowcount):
+            if self.meastbl.item(row, 0) is None:      
+                self.meastbl.setItem(row,0, colText1)
+                self.meas_command.append(self.meas_name.itemData(self.meas_name.currentIndex()))
+                break
 
     def get_immediate_measurement(self):
         if not self.scope:
             return
         try:
-            self.scope.set_immediate_type(self.meas_name.itemData(self.meas_name.currentIndex()))
-            val = QTableWidgetItem(str(self.scope.get_measurement()))
-            self.meastbl.setItem(0,1, val)
+            for index, value in enumerate(self.meas_command):
+                self.scope.set_immediate_type(value)
+                val = QTableWidgetItem(str(self.scope.get_measurement()))
+                self.meastbl.setItem(index,1, val)
 
         except Exception as e:
             QMessageBox.critical(self, "Measurement Error", str(e))
