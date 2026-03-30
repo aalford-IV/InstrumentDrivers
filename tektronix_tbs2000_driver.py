@@ -238,7 +238,7 @@ class TektronixTBS2000:
     # Measurement configuration and retrieval
     # ---------------------
 
-    def get_measurement(self) -> str:
+    def get_immediate_measurement(self) -> str:
         """Get configured measurement settings query ONLY"""
         return self.query(f"MEASU:IMM:VAL?")
     

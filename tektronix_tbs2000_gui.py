@@ -643,7 +643,7 @@ class TektronixTBS2000GUI(QMainWindow):
         try:
             for index, value in enumerate(self.meas_command):
                 self.scope.set_immediate_type(value)
-                val = QTableWidgetItem(str(self.scope.get_measurement()))
+                val = QTableWidgetItem(str(self.scope.get_immediate_measurement()))
                 self.meastbl.setItem(index,1, val)
 
         except Exception as e:
