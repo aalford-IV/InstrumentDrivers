@@ -61,8 +61,8 @@ class TektronixTBS2000:
 
         self.instrument = self.rm.open_resource(resource_string)
         self.instrument.timeout = timeout
-        self.instrument.write_termination = "\n"
-        self.instrument.read_termination = "\n"
+        self.instrument.write_termination = "\n" # type: ignore
+        self.instrument.read_termination = "\n" # type: ignore
 
         # Attempt to identify the instrument early (helps validate the connection)
         self.idn: str = ""
@@ -86,11 +86,11 @@ class TektronixTBS2000:
 
     def write(self, command: str) -> None:
         """Send a SCPI command to the instrument."""
-        self.instrument.write(command)
+        self.instrument.write(command) # type: ignore
 
     def query(self, command: str) -> str:
         """Send a SCPI query and return the stripped response."""
-        return self.instrument.query(command).strip()
+        return self.instrument.query(command).strip() # type: ignore
 
     def close(self) -> None:
         """Close the instrument and release VISA resources."""
