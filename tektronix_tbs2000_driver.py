@@ -262,8 +262,8 @@ class TektronixTBS2000:
     def set_waveform_encoding(self, encoding: str) -> None:
         """Set the waveform output encoding (ASCII or BINARY)."""
         encoding = encoding.upper()
-        if encoding not in ("ASCII", "BINARY"):
-            raise ValueError("encoding must be 'ASCII' or 'BINARY'")
+        if encoding not in ("ASCII", "SRI"):
+            raise ValueError("encoding must be 'ASCII' or 'SRI'")
         self.write(f"WFMOutpre:ENCdg {encoding}")
 
     def set_waveform_start_stop(self, start: int = 1, stop: Optional[int] = None) -> None:
@@ -271,6 +271,16 @@ class TektronixTBS2000:
         self.write(f"DATa:STARt {start}")
         if stop is not None:
             self.write(f"DATa:STOP {stop}")
+
+    def get_waveform_details(self):
+        self.xZE = float(self.query(":WFMPRE:XZE?"))
+        self.xIN = float(self.query(":WFMPRE:XIN?"))
+        self.yZE = float(self.query(":WFMPRE:YZE?"))
+        self.yMU = float(self.query(":WFMPRE:YMU?"))
+        self.yOFF = float(self.query(":WFMPRE:YOFF?"))
+
+        return self.xZE, self.xIN, self.yZE, self.yMU, self.yOFF
+
 
     def get_waveform(self, source: str = "CH1", max_points: Optional[int] = None) -> List[float]:
         """Retrieve waveform points from the specified source.
@@ -291,6 +301,7 @@ class TektronixTBS2000:
         """Parse a CURVe? response into a list of floats."""
         # Strip optional headers (e.g. ":CURVe " or ":CURVe: " )
         # and any leading non-numeric characters.
+        self.get_waveform_details()
         raw = raw.strip()
         m = re.search(r"[+-]?[0-9]", raw)
         if m:
@@ -306,7 +317,11 @@ class TektronixTBS2000:
             except ValueError:
                 # Ignore tokens that cannot be parsed
                 continue
-        return values
+        scaled = []
+        for value in values:
+            result = ((value - self.yOFF) * self.yMU) + self.yZE
+            scaled.append(result)
+        return scaled
 
 
 # Example usage
