@@ -4,12 +4,9 @@ This GUI provides a simple interface to connect to the scope via VISA,
 configure basic acquisition/trigger settings, and download waveform data.
 """
 
-import sys
-from typing import Optional
-
-
 import pyqtgraph as pg
 import pyvisa
+from typing import Optional
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
@@ -33,8 +30,10 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem,
     QWidget,
 )
+import sys
 import os
 os.add_dll_directory("C:/Program Files/IVI Foundation/VISA/Win64/Lib_x64/msc")
+
 
 from tektronix_tbs2000_driver import TektronixTBS2000
 
