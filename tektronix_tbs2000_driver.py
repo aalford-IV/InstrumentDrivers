@@ -211,7 +211,7 @@ class TektronixTBS2000:
     # Channel configuration
     # ---------------------
 
-    def set_channel_scale(self, channel: int, volts_per_div: float) -> None:
+    def set_channel_scale(self, channel: int, volts_per_div: str) -> None:
         """Set the vertical scale of a channel (volts/div)."""
         self.write(f"CH{channel}:SCAle {volts_per_div}")
 

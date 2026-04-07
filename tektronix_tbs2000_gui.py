@@ -214,10 +214,8 @@ class TektronixTBS2000GUI(QMainWindow):
         layout.addWidget(self.channel_combo)
 
         layout.addWidget(QLabel("Scale (V/div):"))
-        self.channel_scale = QDoubleSpinBox()
-        self.channel_scale.setRange(0.01, 1000)
-        self.channel_scale.setDecimals(4)
-        self.channel_scale.setEnabled(False)
+        self.channel_scale = QComboBox()
+        self.channel_scale.addItems(["0.02", "0.05", "0.1", "0.2", "0.5", "1.0", "2.0", "5.0", "10.0", "20.0", "50.0"])
         layout.addWidget(self.channel_scale)
 
         self.set_scale_btn = QPushButton("Set Scale")
@@ -575,7 +573,7 @@ class TektronixTBS2000GUI(QMainWindow):
             return
         try:
             ch = int(self.channel_combo.currentText())
-            self.scope.set_channel_scale(ch, self.channel_scale.value())
+            self.scope.set_channel_scale(ch, self.channel_scale.currentText())
             self.status_bar.showMessage("Channel scale set")
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
