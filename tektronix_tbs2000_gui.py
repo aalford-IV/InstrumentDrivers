@@ -255,6 +255,7 @@ class TektronixTBS2000GUI(QMainWindow):
 
         timebase_label = QLabel("Time per div:")
         timebase_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        timebase_label.setFont(QFont("Bondi Sans", 14))
         layout.addWidget(timebase_label)
         layout.setAlignment(timebase_label, Qt.AlignmentFlag.AlignCenter)
         self.timebase = QComboBox()
@@ -271,7 +272,11 @@ class TektronixTBS2000GUI(QMainWindow):
         self.set_horizontal_btn.setEnabled(False)
         layout.addWidget(self.set_horizontal_btn)
 
-        layout.addWidget(QLabel("Record Length:"))
+        records_label = QLabel("Record Length:")
+        records_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        records_label.setFont(QFont("Bondi Sans", 14))
+        layout.addWidget(records_label)
+        layout.setAlignment(records_label, Qt.AlignmentFlag.AlignCenter)
         self.num_of_records = QComboBox()
         self.num_of_records.addItems(["2000", "20000", "200000", "2000000", "20000000"])
         self.num_of_records.setEnabled(False)
