@@ -246,6 +246,27 @@ class TektronixTBS2000:
         cmd = meas_name
         self.write(f"MEASU:IMM:TYP {cmd}")
 
+    # Horizontal Configuration
+    # ---------------------
+
+    def set_horzontal_scale(self, sec_per_div: str) -> None:
+        "Set Seconds per Division"
+        self.write(f"HORizontal:SCAle {sec_per_div}")
+    
+    def get_horizontal_scale(self) -> str:
+        "Get Seconds per division"
+        return self.query(f"c")
+    
+    def set_record_length(self, num_of_samples: str) -> None:
+        "Set record length"
+        self.write(f"HORizontal:RECOrdlength {num_of_samples}")
+
+    def get_record_lenth(self) -> str:
+        "Get set record length"
+        return self.query(f"HORizontal:RECOrdlength?")
+    
+
+
     # Waveform data retrieval
     # -----------------------
 

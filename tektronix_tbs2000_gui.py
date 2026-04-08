@@ -80,6 +80,7 @@ class TektronixTBS2000GUI(QMainWindow):
         self.create_acquisition_section(layout)
         self.create_trigger_section(layout)
         self.create_channel_section(layout)
+        self.create_timebase_section(layout)
         self.create_waveform_section(layout)
         self.create_tab_section(layout)
         #self.create_command_section(layout)
@@ -247,6 +248,44 @@ class TektronixTBS2000GUI(QMainWindow):
         layout.addWidget(self.set_coupling_btn)
 
         parent_layout.addWidget(box)
+
+    def create_timebase_section(self, parent_layout):
+        box = QGroupBox("Timebase")
+        layout = QHBoxLayout(box)
+
+        timebase_label = QLabel("Time per div:")
+        timebase_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        layout.addWidget(timebase_label)
+        layout.setAlignment(timebase_label, Qt.AlignmentFlag.AlignCenter)
+        self.timebase = QComboBox()
+        self.timebase.addItems(["2.0E-9", "4.0E-9", "10.0E-9", "20.0E-9", "40.0E-9", "100.0E-9", 
+                                "200.0E-9", "400.0E-9", "1.0E-6", "2.0E-6", "4.0E-6", "10.0E-6",
+                                "20.0E-6", "40.0E-6", "100.0E-6", "200.0E-6", "400.0E-6", "1.0E-3",
+                                "2.0E-3", "4.0E-3", "10.0E-3", "20.0E-3", "40.0E-3", "100.0E-3", 
+                                "200.0E-3", "400.0E-3", "1.0", "2.0", "4.0", "10.0", "20.0", "40.0", "100.0"])
+        self.timebase.setEnabled(False)
+        layout.addWidget(self.timebase)
+
+        self.set_horizontal_btn = QPushButton("Set Horizontal")
+        self.set_horizontal_btn.clicked.connect(self.set_horizontal_time)
+        self.set_horizontal_btn.setEnabled(False)
+        layout.addWidget(self.set_horizontal_btn)
+
+        layout.addWidget(QLabel("Record Length:"))
+        self.num_of_records = QComboBox()
+        self.num_of_records.addItems(["2000", "20000", "200000", "2000000", "20000000"])
+        self.num_of_records.setEnabled(False)
+        layout.addWidget(self.num_of_records)
+
+        self.set_records_btn = QPushButton("Set Record Length")
+        self.set_records_btn.clicked.connect(self.set_record_num)
+        self.set_records_btn.setEnabled(False)
+        layout.addWidget(self.set_records_btn)
+
+        parent_layout.addWidget(box)
+
+        
+
 
     def create_waveform_section(self, parent_layout):
         box = QGroupBox("Waveform")
@@ -440,6 +479,10 @@ class TektronixTBS2000GUI(QMainWindow):
             self.fetch_waveform_btn,
             self.raw_command,
             self.send_cmd_btn,
+            self.timebase,
+            self.set_horizontal_btn,
+            self.num_of_records,
+            self.set_records_btn
         ]:
             w.setEnabled(enabled)
 
@@ -595,6 +638,22 @@ class TektronixTBS2000GUI(QMainWindow):
             ch = int(self.channel_combo.currentText())
             self.scope.set_channel_coupling(ch, self.channel_coupling_combo.currentText())
             self.status_bar.showMessage("Channel coupling set")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+
+    def set_horizontal_time(self):
+        if not self.scope:
+            return
+        try:
+            self.scope.set_horzontal_scale(self.timebase.currentText())
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+
+    def set_record_num(self):
+        if not self.scope:
+            return
+        try:
+            self.scope.set_record_length(self.num_of_records.currentText())
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
 
