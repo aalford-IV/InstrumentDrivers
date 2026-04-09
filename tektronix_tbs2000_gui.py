@@ -258,12 +258,17 @@ class TektronixTBS2000GUI(QMainWindow):
         timebase_label.setFont(QFont("Bondi Sans", 14))
         layout.addWidget(timebase_label)
         layout.setAlignment(timebase_label, Qt.AlignmentFlag.AlignCenter)
+
+        self.timebase_items = {"2.00ns" : "2.0E-9", "4.00ns" : "4.0E-9", "10.0ns" : "10.0E-9", "20.0ns" : "20.0E-9", "40.0ns" : "40.0E-9", "100ns" : "100.0E-9", 
+                                "200ns" :"200.0E-9", "400ns" : "400.0E-9", "1.00us" : "1.0E-6", "2.00us" : "2.0E-6", "4.00us" : "4.0E-6", "10.0us" : "10.0E-6",
+                                "20.0us" : "20.0E-6", "40.0us" : "40.0E-6", "100us" : "100.0E-6", "200us" : "200.0E-6", "400us" : "400.0E-6", "1.00ms" : "1.0E-3",
+                                "2.00ms" : "2.0E-3", "4.00ms" : "4.0E-3", "10.0ms" : "10.0E-3", "20.0ms" : "20.0E-3", "40.0ms" : "40.0E-3", "100ms" : "100.0E-3", 
+                                "200ms" : "200.0E-3", "400ms" : "400.0E-3", "1.00s" : "1.0", "2.00s" : "2.0", "4.00s" : "4.0", "10.0s" : "10.0", "20.0s" : "20.0", 
+                                "40.0s" : "40.0", "100s" : "100.0"}
         self.timebase = QComboBox()
-        self.timebase.addItems(["2.0E-9", "4.0E-9", "10.0E-9", "20.0E-9", "40.0E-9", "100.0E-9", 
-                                "200.0E-9", "400.0E-9", "1.0E-6", "2.0E-6", "4.0E-6", "10.0E-6",
-                                "20.0E-6", "40.0E-6", "100.0E-6", "200.0E-6", "400.0E-6", "1.0E-3",
-                                "2.0E-3", "4.0E-3", "10.0E-3", "20.0E-3", "40.0E-3", "100.0E-3", 
-                                "200.0E-3", "400.0E-3", "1.0", "2.0", "4.0", "10.0", "20.0", "40.0", "100.0"])
+        for key, value in self.timebase_items.items():
+            self.timebase.addItem(key, value)
+
         self.timebase.setEnabled(False)
         layout.addWidget(self.timebase)
 
@@ -304,8 +309,8 @@ class TektronixTBS2000GUI(QMainWindow):
 
         layout.addWidget(QLabel("Max Points:"))
         self.waveform_points = QSpinBox()
-        self.waveform_points.setRange(1, 200000)
-        self.waveform_points.setValue(1000)
+        self.waveform_points.setRange(1, 20000000)
+        self.waveform_points.setValue(2000)
         self.waveform_points.setEnabled(False)
         layout.addWidget(self.waveform_points)
 
@@ -650,7 +655,7 @@ class TektronixTBS2000GUI(QMainWindow):
         if not self.scope:
             return
         try:
-            self.scope.set_horzontal_scale(self.timebase.currentText())
+            self.scope.set_horzontal_scale(self.timebase.itemData(self.timebase.currentIndex()))
         except Exception as e:
             QMessageBox.critical(self, "Error", str(e))
 
